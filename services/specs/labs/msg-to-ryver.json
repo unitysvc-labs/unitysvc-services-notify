@@ -76,7 +76,7 @@
         },
         "room_id_tag": {
           "default": "on",
-          "description": "Append a RoomID:<room id> line to messages sent from a room, so replies can be routed back to that room. \"on\" (default) or \"off\".",
+          "description": "A flag to append a RoomID tag (RoomID:<room id>) to the body of each message, which is used to specify the room (if included in the reply) that a reply is sent to if a generic webhook is configured to forward messages to multiple rooms. \"on\" (default) or \"off\".",
           "enum": [
             "on",
             "off"
