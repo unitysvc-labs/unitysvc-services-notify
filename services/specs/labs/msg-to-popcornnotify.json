@@ -9,11 +9,41 @@
     "gateway_connectivity_preset": "msg_to_channel_connectivity_popcornnotify",
     "gateway_content_type": "application/x-www-form-urlencoded",
     "gateway_field_mapping": {
-      "message": "@msg.body",
+      "message": {
+        "@map": "${ customer_secrets.POPCORNNOTIFY_ROOM_ID_TAG ?? off }",
+        "default": "@msg.body",
+        "values": {
+          "on": {
+            "@concat": [
+              "@msg.body",
+              [
+                "\n\n",
+                "RoomID:",
+                "@in.meta.room.id"
+              ]
+            ]
+          }
+        }
+      },
       "recipients": "${ customer_secrets.POPCORNNOTIFY_RECIPIENTS }"
     },
     "gateway_field_mapping_plus": {
-      "message": "@msg.body",
+      "message": {
+        "@map": "{{ params.room_id_tag }}",
+        "default": {
+          "@concat": [
+            "@msg.body",
+            [
+              "\n\n",
+              "RoomID:",
+              "@in.meta.room.id"
+            ]
+          ]
+        },
+        "values": {
+          "off": "@msg.body"
+        }
+      },
       "recipients": "{{ params.recipients }}"
     },
     "gateway_output_format": "encoded",
@@ -47,6 +77,15 @@
           "format": "password",
           "type": "string",
           "writeOnly": true
+        },
+        "room_id_tag": {
+          "default": "on",
+          "description": "Append a RoomID:<room id> line to messages sent from a room, so replies can be routed back to that room. \"on\" (default) or \"off\".",
+          "enum": [
+            "on",
+            "off"
+          ],
+          "type": "string"
         }
       },
       "required": [

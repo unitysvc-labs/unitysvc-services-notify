@@ -19,7 +19,22 @@
         "${ customer_secrets.DAPNET_CALLSIGN }"
       ],
       "emergency": false,
-      "text": "@msg.body",
+      "text": {
+        "@map": "${ customer_secrets.DAPNET_ROOM_ID_TAG ?? off }",
+        "default": "@msg.body",
+        "values": {
+          "on": {
+            "@concat": [
+              "@msg.body",
+              [
+                "\n\n",
+                "RoomID:",
+                "@in.meta.room.id"
+              ]
+            ]
+          }
+        }
+      },
       "transmitterGroupNames": [
         "${ customer_secrets.DAPNET_TRANSMITTER_GROUP }"
       ]
@@ -29,7 +44,22 @@
         "{{ params.callsign }}"
       ],
       "emergency": false,
-      "text": "@msg.body",
+      "text": {
+        "@map": "{{ params.room_id_tag }}",
+        "default": {
+          "@concat": [
+            "@msg.body",
+            [
+              "\n\n",
+              "RoomID:",
+              "@in.meta.room.id"
+            ]
+          ]
+        },
+        "values": {
+          "off": "@msg.body"
+        }
+      },
       "transmitterGroupNames": [
         "{{ params.transmitter_group }}"
       ]
@@ -71,6 +101,15 @@
           "format": "password",
           "type": "string",
           "writeOnly": true
+        },
+        "room_id_tag": {
+          "default": "on",
+          "description": "Append a RoomID:<room id> line to messages sent from a room, so replies can be routed back to that room. \"on\" (default) or \"off\".",
+          "enum": [
+            "on",
+            "off"
+          ],
+          "type": "string"
         },
         "transmitter_group": {
           "description": "This enrollment's DAPNET_TRANSMITTER_GROUP value (same format as DAPNET_TRANSMITTER_GROUP). Paste it or pick one of your secrets; it is kept as a secret and not shown again.",

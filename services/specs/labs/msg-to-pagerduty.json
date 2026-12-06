@@ -13,7 +13,22 @@
       "payload": {
         "severity": "error",
         "source": "${ customer_secrets.PAGERDUTY_SOURCE }",
-        "summary": "@msg.body"
+        "summary": {
+          "@map": "${ customer_secrets.PAGERDUTY_ROOM_ID_TAG ?? off }",
+          "default": "@msg.body",
+          "values": {
+            "on": {
+              "@concat": [
+                "@msg.body",
+                [
+                  "\n\n",
+                  "RoomID:",
+                  "@in.meta.room.id"
+                ]
+              ]
+            }
+          }
+        }
       },
       "routing_key": "${ customer_secrets.PAGERDUTY_ROUTING_KEY }"
     },
@@ -22,7 +37,22 @@
       "payload": {
         "severity": "error",
         "source": "{{ params.source }}",
-        "summary": "@msg.body"
+        "summary": {
+          "@map": "{{ params.room_id_tag }}",
+          "default": {
+            "@concat": [
+              "@msg.body",
+              [
+                "\n\n",
+                "RoomID:",
+                "@in.meta.room.id"
+              ]
+            ]
+          },
+          "values": {
+            "off": "@msg.body"
+          }
+        }
       },
       "routing_key": "{{ params.routing_key }}"
     },
@@ -51,6 +81,15 @@
     "transformer_channel_exists": true,
     "user_parameters_schema": {
       "properties": {
+        "room_id_tag": {
+          "default": "on",
+          "description": "Append a RoomID:<room id> line to messages sent from a room, so replies can be routed back to that room. \"on\" (default) or \"off\".",
+          "enum": [
+            "on",
+            "off"
+          ],
+          "type": "string"
+        },
         "routing_key": {
           "description": "This enrollment's PAGERDUTY_ROUTING_KEY value (same format as PAGERDUTY_ROUTING_KEY). Paste it or pick one of your secrets; it is kept as a secret and not shown again.",
           "format": "password",

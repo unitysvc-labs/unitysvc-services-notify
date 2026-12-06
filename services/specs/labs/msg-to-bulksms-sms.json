@@ -15,13 +15,43 @@
       "Authorization": "Basic {{ params.basic }}"
     },
     "gateway_field_mapping": {
-      "body": "@msg.body",
+      "body": {
+        "@map": "${ customer_secrets.BULKSMS_SMS_ROOM_ID_TAG ?? off }",
+        "default": "@msg.body",
+        "values": {
+          "on": {
+            "@concat": [
+              "@msg.body",
+              [
+                "\n\n",
+                "RoomID:",
+                "@in.meta.room.id"
+              ]
+            ]
+          }
+        }
+      },
       "encoding": "TEXT",
       "routingGroup": "STANDARD",
       "to": "${ customer_secrets.BULKSMS_SMS_TO }"
     },
     "gateway_field_mapping_plus": {
-      "body": "@msg.body",
+      "body": {
+        "@map": "{{ params.room_id_tag }}",
+        "default": {
+          "@concat": [
+            "@msg.body",
+            [
+              "\n\n",
+              "RoomID:",
+              "@in.meta.room.id"
+            ]
+          ]
+        },
+        "values": {
+          "off": "@msg.body"
+        }
+      },
       "encoding": "TEXT",
       "routingGroup": "STANDARD",
       "to": "{{ params.to }}"
@@ -56,6 +86,15 @@
           "format": "password",
           "type": "string",
           "writeOnly": true
+        },
+        "room_id_tag": {
+          "default": "on",
+          "description": "Append a RoomID:<room id> line to messages sent from a room, so replies can be routed back to that room. \"on\" (default) or \"off\".",
+          "enum": [
+            "on",
+            "off"
+          ],
+          "type": "string"
         },
         "to": {
           "description": "This enrollment's BULKSMS_SMS_TO value (same format as BULKSMS_SMS_TO). Paste it or pick one of your secrets; it is kept as a secret and not shown again.",

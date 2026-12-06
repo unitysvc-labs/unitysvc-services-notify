@@ -11,14 +11,44 @@
     "gateway_connectivity_preset": "msg_to_channel_connectivity_sinch_sms",
     "gateway_content_type": "application/json",
     "gateway_field_mapping": {
-      "body": "@msg.body",
+      "body": {
+        "@map": "${ customer_secrets.SINCH_SMS_ROOM_ID_TAG ?? off }",
+        "default": "@msg.body",
+        "values": {
+          "on": {
+            "@concat": [
+              "@msg.body",
+              [
+                "\n\n",
+                "RoomID:",
+                "@in.meta.room.id"
+              ]
+            ]
+          }
+        }
+      },
       "from": "${ customer_secrets.SINCH_SMS_FROM_PHONE }",
       "to": [
         "${ customer_secrets.SINCH_SMS_TO_PHONE }"
       ]
     },
     "gateway_field_mapping_plus": {
-      "body": "@msg.body",
+      "body": {
+        "@map": "{{ params.room_id_tag }}",
+        "default": {
+          "@concat": [
+            "@msg.body",
+            [
+              "\n\n",
+              "RoomID:",
+              "@in.meta.room.id"
+            ]
+          ]
+        },
+        "values": {
+          "off": "@msg.body"
+        }
+      },
       "from": "{{ params.from_phone }}",
       "to": [
         "{{ params.to_phone }}"
@@ -62,6 +92,15 @@
           "format": "password",
           "type": "string",
           "writeOnly": true
+        },
+        "room_id_tag": {
+          "default": "on",
+          "description": "Append a RoomID:<room id> line to messages sent from a room, so replies can be routed back to that room. \"on\" (default) or \"off\".",
+          "enum": [
+            "on",
+            "off"
+          ],
+          "type": "string"
         },
         "service_plan_id": {
           "description": "This enrollment's Sinch service plan id. Paste it or pick one of your secrets; it is kept as a secret and not shown again.",

@@ -13,7 +13,22 @@
       "html_body": {
         "@map": "@msg.is_html",
         "values": {
-          "true": "@body_br"
+          "true": {
+            "@map": "${ customer_secrets.SMTP2GO_EMAIL_ROOM_ID_TAG ?? off }",
+            "default": "@body_br",
+            "values": {
+              "on": {
+                "@concat": [
+                  "@body_br",
+                  [
+                    "<br><br>",
+                    "RoomID:",
+                    "@in.meta.room.id"
+                  ]
+                ]
+              }
+            }
+          }
         }
       },
       "sender": "${ customer_secrets.SMTP2GO_FROM }",
@@ -21,7 +36,22 @@
       "text_body": {
         "@map": "@msg.is_html",
         "values": {
-          "false": "@msg.body"
+          "false": {
+            "@map": "${ customer_secrets.SMTP2GO_EMAIL_ROOM_ID_TAG ?? off }",
+            "default": "@msg.body",
+            "values": {
+              "on": {
+                "@concat": [
+                  "@msg.body",
+                  [
+                    "\n\n",
+                    "RoomID:",
+                    "@in.meta.room.id"
+                  ]
+                ]
+              }
+            }
+          }
         }
       },
       "to": [
@@ -33,7 +63,22 @@
       "html_body": {
         "@map": "@msg.is_html",
         "values": {
-          "true": "@body_br"
+          "true": {
+            "@map": "{{ params.room_id_tag }}",
+            "default": {
+              "@concat": [
+                "@body_br",
+                [
+                  "<br><br>",
+                  "RoomID:",
+                  "@in.meta.room.id"
+                ]
+              ]
+            },
+            "values": {
+              "off": "@body_br"
+            }
+          }
         }
       },
       "sender": "{{ params.from }}",
@@ -41,7 +86,22 @@
       "text_body": {
         "@map": "@msg.is_html",
         "values": {
-          "false": "@msg.body"
+          "false": {
+            "@map": "{{ params.room_id_tag }}",
+            "default": {
+              "@concat": [
+                "@msg.body",
+                [
+                  "\n\n",
+                  "RoomID:",
+                  "@in.meta.room.id"
+                ]
+              ]
+            },
+            "values": {
+              "off": "@msg.body"
+            }
+          }
         }
       },
       "to": [
@@ -86,6 +146,15 @@
           "format": "password",
           "type": "string",
           "writeOnly": true
+        },
+        "room_id_tag": {
+          "default": "on",
+          "description": "Append a RoomID:<room id> line to messages sent from a room, so replies can be routed back to that room. \"on\" (default) or \"off\".",
+          "enum": [
+            "on",
+            "off"
+          ],
+          "type": "string"
         },
         "to": {
           "description": "This enrollment's SMTP2GO_TO value (same format as SMTP2GO_TO). Paste it or pick one of your secrets; it is kept as a secret and not shown again.",

@@ -10,12 +10,42 @@
     "gateway_content_type": "application/x-www-form-urlencoded",
     "gateway_field_mapping": {
       "k": "${ customer_secrets.PUSHSAFER_PRIVATEKEY }",
-      "m": "@msg.body",
+      "m": {
+        "@map": "${ customer_secrets.PUSHSAFER_ROOM_ID_TAG ?? off }",
+        "default": "@msg.body",
+        "values": {
+          "on": {
+            "@concat": [
+              "@msg.body",
+              [
+                "\n\n",
+                "RoomID:",
+                "@in.meta.room.id"
+              ]
+            ]
+          }
+        }
+      },
       "t": "@msg.title"
     },
     "gateway_field_mapping_plus": {
       "k": "{{ params.privatekey }}",
-      "m": "@msg.body",
+      "m": {
+        "@map": "{{ params.room_id_tag }}",
+        "default": {
+          "@concat": [
+            "@msg.body",
+            [
+              "\n\n",
+              "RoomID:",
+              "@in.meta.room.id"
+            ]
+          ]
+        },
+        "values": {
+          "off": "@msg.body"
+        }
+      },
       "t": "@msg.title"
     },
     "gateway_output_format": "encoded",
@@ -48,6 +78,15 @@
           "format": "password",
           "type": "string",
           "writeOnly": true
+        },
+        "room_id_tag": {
+          "default": "on",
+          "description": "Append a RoomID:<room id> line to messages sent from a room, so replies can be routed back to that room. \"on\" (default) or \"off\".",
+          "enum": [
+            "on",
+            "off"
+          ],
+          "type": "string"
         }
       },
       "required": [

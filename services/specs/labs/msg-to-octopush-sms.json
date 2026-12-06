@@ -24,7 +24,22 @@
         }
       ],
       "sender": "${ customer_secrets.OCTOPUSH_SMS_FROM }",
-      "text": "@msg.body"
+      "text": {
+        "@map": "${ customer_secrets.OCTOPUSH_SMS_ROOM_ID_TAG ?? off }",
+        "default": "@msg.body",
+        "values": {
+          "on": {
+            "@concat": [
+              "@msg.body",
+              [
+                "\n\n",
+                "RoomID:",
+                "@in.meta.room.id"
+              ]
+            ]
+          }
+        }
+      }
     },
     "gateway_field_mapping_plus": {
       "purpose": "alert",
@@ -34,7 +49,22 @@
         }
       ],
       "sender": "{{ params.from }}",
-      "text": "@msg.body"
+      "text": {
+        "@map": "{{ params.room_id_tag }}",
+        "default": {
+          "@concat": [
+            "@msg.body",
+            [
+              "\n\n",
+              "RoomID:",
+              "@in.meta.room.id"
+            ]
+          ]
+        },
+        "values": {
+          "off": "@msg.body"
+        }
+      }
     },
     "gateway_plus_price_description": "$0.001 per message — extra per-enrollment Octopush destinations, direct",
     "gateway_price_description": "Free — direct to Octopush SMS Campaign API",
@@ -80,6 +110,15 @@
           "format": "password",
           "type": "string",
           "writeOnly": true
+        },
+        "room_id_tag": {
+          "default": "on",
+          "description": "Append a RoomID:<room id> line to messages sent from a room, so replies can be routed back to that room. \"on\" (default) or \"off\".",
+          "enum": [
+            "on",
+            "off"
+          ],
+          "type": "string"
         },
         "to": {
           "description": "This enrollment's OCTOPUSH_SMS_TO value (same format as OCTOPUSH_SMS_TO). Paste it or pick one of your secrets; it is kept as a secret and not shown again.",

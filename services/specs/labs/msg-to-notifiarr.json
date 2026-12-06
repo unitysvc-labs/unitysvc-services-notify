@@ -20,7 +20,51 @@
           "channel": 0
         },
         "text": {
-          "description": "@msg.body",
+          "description": {
+            "@map": "${ customer_secrets.NOTIFIARR_ROOM_ID_TAG ?? off }",
+            "default": "@msg.body",
+            "values": {
+              "on": {
+                "@concat": [
+                  "@msg.body",
+                  [
+                    "\n\n",
+                    "RoomID:",
+                    "@in.meta.room.id"
+                  ]
+                ]
+              }
+            }
+          },
+          "title": "@msg.title"
+        }
+      },
+      "notification": {},
+      "source": "apprise",
+      "type": "info"
+    },
+    "gateway_field_mapping_plus": {
+      "discord": {
+        "ids": {
+          "channel": 0
+        },
+        "text": {
+          "description": {
+            "@map": "{{ params.room_id_tag }}",
+            "default": {
+              "@concat": [
+                "@msg.body",
+                [
+                  "\n\n",
+                  "RoomID:",
+                  "@in.meta.room.id"
+                ]
+              ]
+            },
+            "values": {
+              "off": "@msg.body"
+            }
+          },
           "title": "@msg.title"
         }
       },
@@ -57,6 +101,15 @@
           "format": "password",
           "type": "string",
           "writeOnly": true
+        },
+        "room_id_tag": {
+          "default": "on",
+          "description": "Append a RoomID:<room id> line to messages sent from a room, so replies can be routed back to that room. \"on\" (default) or \"off\".",
+          "enum": [
+            "on",
+            "off"
+          ],
+          "type": "string"
         }
       },
       "required": [

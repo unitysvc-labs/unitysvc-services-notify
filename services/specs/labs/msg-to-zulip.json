@@ -15,7 +15,41 @@
       "Authorization": "Basic {{ params.basic }}"
     },
     "gateway_field_mapping": {
-      "content": "@msg.body",
+      "content": {
+        "@map": "${ customer_secrets.ZULIP_ROOM_ID_TAG ?? off }",
+        "default": "@msg.body",
+        "values": {
+          "on": {
+            "@concat": [
+              "@msg.body",
+              [
+                "\n\n",
+                "RoomID:",
+                "@in.meta.room.id"
+              ]
+            ]
+          }
+        }
+      },
+      "type": "stream"
+    },
+    "gateway_field_mapping_plus": {
+      "content": {
+        "@map": "{{ params.room_id_tag }}",
+        "default": {
+          "@concat": [
+            "@msg.body",
+            [
+              "\n\n",
+              "RoomID:",
+              "@in.meta.room.id"
+            ]
+          ]
+        },
+        "values": {
+          "off": "@msg.body"
+        }
+      },
       "type": "stream"
     },
     "gateway_output_format": "encoded",
@@ -56,6 +90,15 @@
           "format": "password",
           "type": "string",
           "writeOnly": true
+        },
+        "room_id_tag": {
+          "default": "on",
+          "description": "Append a RoomID:<room id> line to messages sent from a room, so replies can be routed back to that room. \"on\" (default) or \"off\".",
+          "enum": [
+            "on",
+            "off"
+          ],
+          "type": "string"
         }
       },
       "required": [

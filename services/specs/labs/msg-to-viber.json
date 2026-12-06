@@ -16,12 +16,42 @@
     },
     "gateway_field_mapping": {
       "receiver": "${ customer_secrets.VIBER_RECEIVER }",
-      "text": "@msg.body",
+      "text": {
+        "@map": "${ customer_secrets.VIBER_ROOM_ID_TAG ?? off }",
+        "default": "@msg.body",
+        "values": {
+          "on": {
+            "@concat": [
+              "@msg.body",
+              [
+                "\n\n",
+                "RoomID:",
+                "@in.meta.room.id"
+              ]
+            ]
+          }
+        }
+      },
       "type": "text"
     },
     "gateway_field_mapping_plus": {
       "receiver": "{{ params.receiver }}",
-      "text": "@msg.body",
+      "text": {
+        "@map": "{{ params.room_id_tag }}",
+        "default": {
+          "@concat": [
+            "@msg.body",
+            [
+              "\n\n",
+              "RoomID:",
+              "@in.meta.room.id"
+            ]
+          ]
+        },
+        "values": {
+          "off": "@msg.body"
+        }
+      },
       "type": "text"
     },
     "gateway_plus_price_description": "$0.001 per message — extra per-enrollment Viber destinations, direct",
@@ -60,6 +90,15 @@
           "format": "password",
           "type": "string",
           "writeOnly": true
+        },
+        "room_id_tag": {
+          "default": "on",
+          "description": "Append a RoomID:<room id> line to messages sent from a room, so replies can be routed back to that room. \"on\" (default) or \"off\".",
+          "enum": [
+            "on",
+            "off"
+          ],
+          "type": "string"
         }
       },
       "required": [

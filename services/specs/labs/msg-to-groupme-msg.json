@@ -10,11 +10,41 @@
     "gateway_content_type": "application/json",
     "gateway_field_mapping": {
       "bot_id": "${ customer_secrets.GROUPME_MSG_BOT_ID }",
-      "text": "@msg.body"
+      "text": {
+        "@map": "${ customer_secrets.GROUPME_MSG_ROOM_ID_TAG ?? off }",
+        "default": "@msg.body",
+        "values": {
+          "on": {
+            "@concat": [
+              "@msg.body",
+              [
+                "\n\n",
+                "RoomID:",
+                "@in.meta.room.id"
+              ]
+            ]
+          }
+        }
+      }
     },
     "gateway_field_mapping_plus": {
       "bot_id": "{{ params.bot_id }}",
-      "text": "@msg.body"
+      "text": {
+        "@map": "{{ params.room_id_tag }}",
+        "default": {
+          "@concat": [
+            "@msg.body",
+            [
+              "\n\n",
+              "RoomID:",
+              "@in.meta.room.id"
+            ]
+          ]
+        },
+        "values": {
+          "off": "@msg.body"
+        }
+      }
     },
     "gateway_plus_price_description": "$0.001 per message — extra per-enrollment GroupMe destinations, direct",
     "gateway_price_description": "Free — direct to GroupMe bot post API",
@@ -45,6 +75,15 @@
           "format": "password",
           "type": "string",
           "writeOnly": true
+        },
+        "room_id_tag": {
+          "default": "on",
+          "description": "Append a RoomID:<room id> line to messages sent from a room, so replies can be routed back to that room. \"on\" (default) or \"off\".",
+          "enum": [
+            "on",
+            "off"
+          ],
+          "type": "string"
         }
       },
       "required": [

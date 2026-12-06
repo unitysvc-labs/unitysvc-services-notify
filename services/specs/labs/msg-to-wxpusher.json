@@ -10,7 +10,22 @@
     "gateway_content_type": "application/json",
     "gateway_field_mapping": {
       "appToken": "${ customer_secrets.WXPUSHER_TOKEN }",
-      "content": "@msg.body",
+      "content": {
+        "@map": "${ customer_secrets.WXPUSHER_ROOM_ID_TAG ?? off }",
+        "default": "@msg.body",
+        "values": {
+          "on": {
+            "@concat": [
+              "@msg.body",
+              [
+                "\n\n",
+                "RoomID:",
+                "@in.meta.room.id"
+              ]
+            ]
+          }
+        }
+      },
       "contentType": 1,
       "uids": [
         "${ customer_secrets.WXPUSHER_TARGETS }"
@@ -18,7 +33,22 @@
     },
     "gateway_field_mapping_plus": {
       "appToken": "{{ params.token }}",
-      "content": "@msg.body",
+      "content": {
+        "@map": "{{ params.room_id_tag }}",
+        "default": {
+          "@concat": [
+            "@msg.body",
+            [
+              "\n\n",
+              "RoomID:",
+              "@in.meta.room.id"
+            ]
+          ]
+        },
+        "values": {
+          "off": "@msg.body"
+        }
+      },
       "contentType": 1,
       "uids": [
         "{{ params.targets }}"
@@ -49,6 +79,15 @@
     "transformer_channel_exists": true,
     "user_parameters_schema": {
       "properties": {
+        "room_id_tag": {
+          "default": "on",
+          "description": "Append a RoomID:<room id> line to messages sent from a room, so replies can be routed back to that room. \"on\" (default) or \"off\".",
+          "enum": [
+            "on",
+            "off"
+          ],
+          "type": "string"
+        },
         "targets": {
           "description": "This enrollment's WxPusher targets. Paste it or pick one of your secrets; it is kept as a secret and not shown again.",
           "format": "password",

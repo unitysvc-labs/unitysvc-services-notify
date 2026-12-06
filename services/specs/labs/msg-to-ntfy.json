@@ -12,7 +12,22 @@
       "attach": "@msg.image_url",
       "click": "@msg.link",
       "markdown": "@msg.is_markdown",
-      "message": "@msg.body",
+      "message": {
+        "@map": "${ customer_secrets.NTFY_ROOM_ID_TAG ?? off }",
+        "default": "@msg.body",
+        "values": {
+          "on": {
+            "@concat": [
+              "@msg.body",
+              [
+                "\n\n",
+                "RoomID:",
+                "@in.meta.room.id"
+              ]
+            ]
+          }
+        }
+      },
       "priority": {
         "@map": "@msg.type",
         "default": 3,
@@ -31,7 +46,22 @@
       "attach": "@msg.image_url",
       "click": "@msg.link",
       "markdown": "@msg.is_markdown",
-      "message": "@msg.body",
+      "message": {
+        "@map": "{{ params.room_id_tag }}",
+        "default": {
+          "@concat": [
+            "@msg.body",
+            [
+              "\n\n",
+              "RoomID:",
+              "@in.meta.room.id"
+            ]
+          ]
+        },
+        "values": {
+          "off": "@msg.body"
+        }
+      },
       "priority": {
         "@map": "@msg.type",
         "default": 3,
@@ -70,6 +100,15 @@
     "transformer_channel_exists": true,
     "user_parameters_schema": {
       "properties": {
+        "room_id_tag": {
+          "default": "on",
+          "description": "Append a RoomID:<room id> line to messages sent from a room, so replies can be routed back to that room. \"on\" (default) or \"off\".",
+          "enum": [
+            "on",
+            "off"
+          ],
+          "type": "string"
+        },
         "topic": {
           "description": "This enrollment's ntfy topic. Paste it or pick one of your secrets; it is kept as a secret and not shown again.",
           "format": "password",

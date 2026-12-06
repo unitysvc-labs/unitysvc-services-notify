@@ -3,7 +3,7 @@
     "channel_name": "msg-to-discord",
     "code_example_preset": "msg_to_apprise_code_example_py",
     "connectivity_preset": "msg_to_apprise_connectivity",
-    "description": "Send plain Discord messages from the unified `msg` envelope, with the title as the sender name and an optional profile picture.\n\nThe gateway posts directly to your Discord webhook: `body` becomes ordinary message content, `title` becomes the username, and an HTTPS `avatar_url` overrides the webhook avatar. The first image attachment appears in an image-only embed below the plain text. Links fold into the content. Long names and content are truncated to 80 and 2000 characters; reserved words in names are rewritten as dis_cord/cl_yde. Room metadata adds a protected six-character connector marker for backend echo refusal.\n\nCreate a webhook under Discord channel Settings → Integrations → Webhooks and save its full URL in DISCORD_WEBHOOK_URL for the free gateway channel. Use gateway-plus for an additional destination selected by the enrollment's webhook_url_secret parameter. See How to use this service for examples and limits.",
+    "description": "Send plain Discord messages from the unified `msg` envelope, with the title as the sender name and an optional profile picture.\n\nThe gateway posts directly to your Discord webhook: `body` becomes ordinary message content, `title` becomes the username, and an HTTPS `avatar_url` overrides the webhook avatar. The first image attachment appears in an image-only embed below the plain text. Links fold into the content. Long names and content are truncated to 80 and 1950 characters; reserved words in names are rewritten as dis_cord/cl_yde. Room metadata adds a protected six-character connector marker for backend echo refusal, and a `RoomID:<room id>` line after the message so replies can be routed back to the room (off by default on the free channel: set DISCORD_ROOM_ID_TAG to on; on the plus channel it is on unless the enrollment's room_id_tag parameter is off).\n\nCreate a webhook under Discord channel Settings → Integrations → Webhooks and save its full URL in DISCORD_WEBHOOK_URL for the free gateway channel. Use gateway-plus for an additional destination selected by the enrollment's webhook_url_secret parameter. See How to use this service for examples and limits.",
     "display_name": "Discord Messages",
     "gateway_documents": {
       "Connectivity test": {
@@ -71,7 +71,52 @@
       "_connector_id": "@in.meta.connector.id",
       "_room": "@in.meta.room.name",
       "avatar_url": "@msg.avatar_url",
-      "content": "@msg.body",
+      "content": {
+        "@map": "${ customer_secrets.DISCORD_ROOM_ID_TAG ?? off }",
+        "default": "@msg.body",
+        "values": {
+          "on": {
+            "@concat": [
+              "@msg.body",
+              [
+                "\n\n",
+                "RoomID:",
+                "@in.meta.room.id"
+              ]
+            ]
+          }
+        }
+      },
+      "embeds": [
+        {
+          "image": {
+            "url": "@msg.image_url"
+          }
+        }
+      ],
+      "username": "@in.title"
+    },
+    "gateway_field_mapping_plus": {
+      "_author": "@in.author",
+      "_connector_id": "@in.meta.connector.id",
+      "_room": "@in.meta.room.name",
+      "avatar_url": "@msg.avatar_url",
+      "content": {
+        "@map": "{{ params.room_id_tag }}",
+        "default": {
+          "@concat": [
+            "@msg.body",
+            [
+              "\n\n",
+              "RoomID:",
+              "@in.meta.room.id"
+            ]
+          ]
+        },
+        "values": {
+          "off": "@msg.body"
+        }
+      },
       "embeds": [
         {
           "image": {
@@ -92,7 +137,7 @@
       ],
       "images": 1,
       "limits": {
-        "body": 2000,
+        "body": 1950,
         "title": 80
       },
       "links": 0,
@@ -108,6 +153,15 @@
     "transformer_channel_exists": true,
     "user_parameters_schema": {
       "properties": {
+        "room_id_tag": {
+          "default": "on",
+          "description": "Append a RoomID:<room id> line to messages sent from a room, so replies can be routed back to that room. \"on\" (default) or \"off\".",
+          "enum": [
+            "on",
+            "off"
+          ],
+          "type": "string"
+        },
         "webhook_url": {
           "description": "This enrollment's Discord webhook URL. Paste it or pick one of your secrets; it is kept as a secret and not shown again.",
           "format": "password",

@@ -11,13 +11,43 @@
     "gateway_field_mapping": {
       "app_key": "${ customer_secrets.PUSHED_APP_KEY }",
       "app_secret": "${ customer_secrets.PUSHED_APP_SECRET }",
-      "content": "@msg.body",
+      "content": {
+        "@map": "${ customer_secrets.PUSHED_ROOM_ID_TAG ?? off }",
+        "default": "@msg.body",
+        "values": {
+          "on": {
+            "@concat": [
+              "@msg.body",
+              [
+                "\n\n",
+                "RoomID:",
+                "@in.meta.room.id"
+              ]
+            ]
+          }
+        }
+      },
       "target_type": "app"
     },
     "gateway_field_mapping_plus": {
       "app_key": "{{ params.app_key }}",
       "app_secret": "{{ params.app_secret }}",
-      "content": "@msg.body",
+      "content": {
+        "@map": "{{ params.room_id_tag }}",
+        "default": {
+          "@concat": [
+            "@msg.body",
+            [
+              "\n\n",
+              "RoomID:",
+              "@in.meta.room.id"
+            ]
+          ]
+        },
+        "values": {
+          "off": "@msg.body"
+        }
+      },
       "target_type": "app"
     },
     "gateway_plus_price_description": "$0.001 per message — extra per-enrollment Pushed destinations, direct",
@@ -57,6 +87,15 @@
           "format": "password",
           "type": "string",
           "writeOnly": true
+        },
+        "room_id_tag": {
+          "default": "on",
+          "description": "Append a RoomID:<room id> line to messages sent from a room, so replies can be routed back to that room. \"on\" (default) or \"off\".",
+          "enum": [
+            "on",
+            "off"
+          ],
+          "type": "string"
         }
       },
       "required": [
