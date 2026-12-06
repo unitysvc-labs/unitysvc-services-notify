@@ -11,7 +11,36 @@
     "gateway_field_mapping": {
       "entity_display_name": "@msg.title",
       "message_type": "CRITICAL",
-      "state_message": "@msg.body"
+      "state_message": {
+        "@concat": [
+          "@msg.body",
+          [
+            "\n\n",
+            "RoomID:",
+            "@in.meta.room.id"
+          ]
+        ]
+      }
+    },
+    "gateway_field_mapping_plus": {
+      "entity_display_name": "@msg.title",
+      "message_type": "CRITICAL",
+      "state_message": {
+        "@map": "{{ params.room_id_tag }}",
+        "default": {
+          "@concat": [
+            "@msg.body",
+            [
+              "\n\n",
+              "RoomID:",
+              "@in.meta.room.id"
+            ]
+          ]
+        },
+        "values": {
+          "off": "@msg.body"
+        }
+      }
     },
     "gateway_plus_price_description": "$0.001 per message — extra per-enrollment Splunk On-Call destinations, direct",
     "gateway_price_description": "Free — direct to your Splunk On-Call REST endpoint",
@@ -43,6 +72,15 @@
           "format": "password",
           "type": "string",
           "writeOnly": true
+        },
+        "room_id_tag": {
+          "default": "on",
+          "description": "Append a RoomID:<room id> line to messages sent from a room, so replies can be routed back to that room. \"on\" (default) or \"off\".",
+          "enum": [
+            "on",
+            "off"
+          ],
+          "type": "string"
         },
         "routing_key": {
           "description": "This enrollment's Splunk On-Call routing key. Paste it or pick one of your secrets; it is kept as a secret and not shown again.",

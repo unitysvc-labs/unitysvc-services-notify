@@ -9,7 +9,35 @@
     "gateway_connectivity_preset": "msg_to_channel_connectivity_nextcloud",
     "gateway_content_type": "application/x-www-form-urlencoded",
     "gateway_field_mapping": {
-      "longMessage": "@msg.body",
+      "longMessage": {
+        "@concat": [
+          "@msg.body",
+          [
+            "\n\n",
+            "RoomID:",
+            "@in.meta.room.id"
+          ]
+        ]
+      },
+      "shortMessage": "@msg.body"
+    },
+    "gateway_field_mapping_plus": {
+      "longMessage": {
+        "@map": "{{ params.room_id_tag }}",
+        "default": {
+          "@concat": [
+            "@msg.body",
+            [
+              "\n\n",
+              "RoomID:",
+              "@in.meta.room.id"
+            ]
+          ]
+        },
+        "values": {
+          "off": "@msg.body"
+        }
+      },
       "shortMessage": "@msg.body"
     },
     "gateway_output_format": "encoded",
@@ -42,6 +70,15 @@
           "format": "password",
           "type": "string",
           "writeOnly": true
+        },
+        "room_id_tag": {
+          "default": "on",
+          "description": "Append a RoomID:<room id> line to messages sent from a room, so replies can be routed back to that room. \"on\" (default) or \"off\".",
+          "enum": [
+            "on",
+            "off"
+          ],
+          "type": "string"
         },
         "target": {
           "description": "This enrollment's Nextcloud target username; used by the gateway-plus transformer channel. Paste it or pick one of your secrets; it is kept as a secret and not shown again.",

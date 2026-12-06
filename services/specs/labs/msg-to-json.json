@@ -9,7 +9,34 @@
     "gateway_connectivity_preset": "msg_to_channel_connectivity_json",
     "gateway_content_type": "application/json",
     "gateway_field_mapping": {
-      "message": "@msg.body"
+      "message": {
+        "@concat": [
+          "@msg.body",
+          [
+            "\n\n",
+            "RoomID:",
+            "@in.meta.room.id"
+          ]
+        ]
+      }
+    },
+    "gateway_field_mapping_plus": {
+      "message": {
+        "@map": "{{ params.room_id_tag }}",
+        "default": {
+          "@concat": [
+            "@msg.body",
+            [
+              "\n\n",
+              "RoomID:",
+              "@in.meta.room.id"
+            ]
+          ]
+        },
+        "values": {
+          "off": "@msg.body"
+        }
+      }
     },
     "gateway_plus_price_description": "$0.001 per message — extra per-enrollment JSON webhook destinations, direct",
     "gateway_price_description": "Free — direct to your JSON webhook",
@@ -35,6 +62,15 @@
     "transformer_channel_exists": true,
     "user_parameters_schema": {
       "properties": {
+        "room_id_tag": {
+          "default": "on",
+          "description": "Append a RoomID:<room id> line to messages sent from a room, so replies can be routed back to that room. \"on\" (default) or \"off\".",
+          "enum": [
+            "on",
+            "off"
+          ],
+          "type": "string"
+        },
         "webhook_url": {
           "description": "This enrollment's JSON_WEBHOOK_URL value (same format as JSON_WEBHOOK_URL). Paste it or pick one of your secrets; it is kept as a secret and not shown again.",
           "format": "password",

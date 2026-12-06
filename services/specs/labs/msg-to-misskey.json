@@ -10,12 +10,36 @@
     "gateway_content_type": "application/json",
     "gateway_field_mapping": {
       "i": "${ customer_secrets.MISSKEY_TOKEN }",
-      "text": "@msg.body",
+      "text": {
+        "@concat": [
+          "@msg.body",
+          [
+            "\n\n",
+            "RoomID:",
+            "@in.meta.room.id"
+          ]
+        ]
+      },
       "visibility": "public"
     },
     "gateway_field_mapping_plus": {
       "i": "{{ params.token }}",
-      "text": "@msg.body",
+      "text": {
+        "@map": "{{ params.room_id_tag }}",
+        "default": {
+          "@concat": [
+            "@msg.body",
+            [
+              "\n\n",
+              "RoomID:",
+              "@in.meta.room.id"
+            ]
+          ]
+        },
+        "values": {
+          "off": "@msg.body"
+        }
+      },
       "visibility": "public"
     },
     "gateway_plus_price_description": "$0.001 per message — extra per-enrollment Misskey destinations, direct",
@@ -42,6 +66,15 @@
     "transformer_channel_exists": true,
     "user_parameters_schema": {
       "properties": {
+        "room_id_tag": {
+          "default": "on",
+          "description": "Append a RoomID:<room id> line to messages sent from a room, so replies can be routed back to that room. \"on\" (default) or \"off\".",
+          "enum": [
+            "on",
+            "off"
+          ],
+          "type": "string"
+        },
         "token": {
           "description": "This enrollment's Misskey token. Paste it or pick one of your secrets; it is kept as a secret and not shown again.",
           "format": "password",

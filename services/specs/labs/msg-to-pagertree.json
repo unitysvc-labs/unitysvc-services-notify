@@ -9,7 +9,35 @@
     "gateway_connectivity_preset": "msg_to_channel_connectivity_pagertree",
     "gateway_content_type": "application/json",
     "gateway_field_mapping": {
-      "description": "@msg.body",
+      "description": {
+        "@concat": [
+          "@msg.body",
+          [
+            "\n\n",
+            "RoomID:",
+            "@in.meta.room.id"
+          ]
+        ]
+      },
+      "title": "@msg.title"
+    },
+    "gateway_field_mapping_plus": {
+      "description": {
+        "@map": "{{ params.room_id_tag }}",
+        "default": {
+          "@concat": [
+            "@msg.body",
+            [
+              "\n\n",
+              "RoomID:",
+              "@in.meta.room.id"
+            ]
+          ]
+        },
+        "values": {
+          "off": "@msg.body"
+        }
+      },
       "title": "@msg.title"
     },
     "gateway_plus_price_description": "$0.001 per message — extra per-enrollment PagerTree destinations, direct",
@@ -41,6 +69,15 @@
           "format": "password",
           "type": "string",
           "writeOnly": true
+        },
+        "room_id_tag": {
+          "default": "on",
+          "description": "Append a RoomID:<room id> line to messages sent from a room, so replies can be routed back to that room. \"on\" (default) or \"off\".",
+          "enum": [
+            "on",
+            "off"
+          ],
+          "type": "string"
         }
       },
       "required": [

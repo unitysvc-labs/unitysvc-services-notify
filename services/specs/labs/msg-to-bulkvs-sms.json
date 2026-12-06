@@ -16,12 +16,36 @@
     },
     "gateway_field_mapping": {
       "From": "${ customer_secrets.BULKVS_SMS_FROM_PHONE }",
-      "Message": "@msg.body",
+      "Message": {
+        "@concat": [
+          "@msg.body",
+          [
+            "\n\n",
+            "RoomID:",
+            "@in.meta.room.id"
+          ]
+        ]
+      },
       "To": "${ customer_secrets.BULKVS_SMS_TO }"
     },
     "gateway_field_mapping_plus": {
       "From": "{{ params.from_phone }}",
-      "Message": "@msg.body",
+      "Message": {
+        "@map": "{{ params.room_id_tag }}",
+        "default": {
+          "@concat": [
+            "@msg.body",
+            [
+              "\n\n",
+              "RoomID:",
+              "@in.meta.room.id"
+            ]
+          ]
+        },
+        "values": {
+          "off": "@msg.body"
+        }
+      },
       "To": "{{ params.to }}"
     },
     "gateway_plus_price_description": "$0.001 per message — extra per-enrollment BulkVS destinations, direct",
@@ -61,6 +85,15 @@
           "format": "password",
           "type": "string",
           "writeOnly": true
+        },
+        "room_id_tag": {
+          "default": "on",
+          "description": "Append a RoomID:<room id> line to messages sent from a room, so replies can be routed back to that room. \"on\" (default) or \"off\".",
+          "enum": [
+            "on",
+            "off"
+          ],
+          "type": "string"
         },
         "to": {
           "description": "This enrollment's BULKVS_SMS_TO value (same format as BULKVS_SMS_TO). Paste it or pick one of your secrets; it is kept as a secret and not shown again.",

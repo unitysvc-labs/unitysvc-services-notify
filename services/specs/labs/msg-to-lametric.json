@@ -20,7 +20,42 @@
         "frames": [
           {
             "icon": 0,
-            "text": "@msg.body"
+            "text": {
+              "@concat": [
+                "@msg.body",
+                [
+                  "\n\n",
+                  "RoomID:",
+                  "@in.meta.room.id"
+                ]
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "gateway_field_mapping_plus": {
+      "model": {
+        "cycles": 1,
+        "frames": [
+          {
+            "icon": 0,
+            "text": {
+              "@map": "{{ params.room_id_tag }}",
+              "default": {
+                "@concat": [
+                  "@msg.body",
+                  [
+                    "\n\n",
+                    "RoomID:",
+                    "@in.meta.room.id"
+                  ]
+                ]
+              },
+              "values": {
+                "off": "@msg.body"
+              }
+            }
           }
         ]
       }
@@ -60,6 +95,15 @@
           "format": "password",
           "type": "string",
           "writeOnly": true
+        },
+        "room_id_tag": {
+          "default": "on",
+          "description": "Append a RoomID:<room id> line to messages sent from a room, so replies can be routed back to that room. \"on\" (default) or \"off\".",
+          "enum": [
+            "on",
+            "off"
+          ],
+          "type": "string"
         }
       },
       "required": [

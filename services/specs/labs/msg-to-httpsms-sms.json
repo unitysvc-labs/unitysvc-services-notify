@@ -15,12 +15,36 @@
       "X-API-Key": "{{ params.api_key }}"
     },
     "gateway_field_mapping": {
-      "content": "@msg.body",
+      "content": {
+        "@concat": [
+          "@msg.body",
+          [
+            "\n\n",
+            "RoomID:",
+            "@in.meta.room.id"
+          ]
+        ]
+      },
       "from": "${ customer_secrets.HTTPSMS_SMS_FROM_PHONE }",
       "to": "${ customer_secrets.HTTPSMS_SMS_TO_PHONE }"
     },
     "gateway_field_mapping_plus": {
-      "content": "@msg.body",
+      "content": {
+        "@map": "{{ params.room_id_tag }}",
+        "default": {
+          "@concat": [
+            "@msg.body",
+            [
+              "\n\n",
+              "RoomID:",
+              "@in.meta.room.id"
+            ]
+          ]
+        },
+        "values": {
+          "off": "@msg.body"
+        }
+      },
       "from": "{{ params.from_phone }}",
       "to": "{{ params.to_phone }}"
     },
@@ -61,6 +85,15 @@
           "format": "password",
           "type": "string",
           "writeOnly": true
+        },
+        "room_id_tag": {
+          "default": "on",
+          "description": "Append a RoomID:<room id> line to messages sent from a room, so replies can be routed back to that room. \"on\" (default) or \"off\".",
+          "enum": [
+            "on",
+            "off"
+          ],
+          "type": "string"
         },
         "to_phone": {
           "description": "This enrollment's HTTPSMS_SMS_TO_PHONE value (same format as HTTPSMS_SMS_TO_PHONE). Paste it or pick one of your secrets; it is kept as a secret and not shown again.",

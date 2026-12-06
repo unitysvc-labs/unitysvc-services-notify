@@ -11,7 +11,35 @@
     "gateway_connectivity_preset": "msg_to_channel_connectivity_matrix",
     "gateway_content_type": "application/json",
     "gateway_field_mapping": {
-      "body": "@msg.body",
+      "body": {
+        "@concat": [
+          "@msg.body",
+          [
+            "\n\n",
+            "RoomID:",
+            "@in.meta.room.id"
+          ]
+        ]
+      },
+      "msgtype": "m.text"
+    },
+    "gateway_field_mapping_plus": {
+      "body": {
+        "@map": "{{ params.room_id_tag }}",
+        "default": {
+          "@concat": [
+            "@msg.body",
+            [
+              "\n\n",
+              "RoomID:",
+              "@in.meta.room.id"
+            ]
+          ]
+        },
+        "values": {
+          "off": "@msg.body"
+        }
+      },
       "msgtype": "m.text"
     },
     "gateway_plus_price_description": "$0.001 per message — extra per-enrollment Matrix destinations, direct",
@@ -45,6 +73,15 @@
           "format": "password",
           "type": "string",
           "writeOnly": true
+        },
+        "room_id_tag": {
+          "default": "on",
+          "description": "Append a RoomID:<room id> line to messages sent from a room, so replies can be routed back to that room. \"on\" (default) or \"off\".",
+          "enum": [
+            "on",
+            "off"
+          ],
+          "type": "string"
         },
         "token": {
           "description": "This enrollment's MATRIX_TOKEN value (same format as MATRIX_TOKEN). Paste it or pick one of your secrets; it is kept as a secret and not shown again.",

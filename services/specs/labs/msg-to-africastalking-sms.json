@@ -16,13 +16,37 @@
     },
     "gateway_field_mapping": {
       "from": "${ customer_secrets.AFRICASTALKING_SMS_FROM }",
-      "message": "@msg.body",
+      "message": {
+        "@concat": [
+          "@msg.body",
+          [
+            "\n\n",
+            "RoomID:",
+            "@in.meta.room.id"
+          ]
+        ]
+      },
       "to": "${ customer_secrets.AFRICASTALKING_SMS_TO }",
       "username": "${ customer_secrets.AFRICASTALKING_SMS_USERNAME }"
     },
     "gateway_field_mapping_plus": {
       "from": "{{ params.from }}",
-      "message": "@msg.body",
+      "message": {
+        "@map": "{{ params.room_id_tag }}",
+        "default": {
+          "@concat": [
+            "@msg.body",
+            [
+              "\n\n",
+              "RoomID:",
+              "@in.meta.room.id"
+            ]
+          ]
+        },
+        "values": {
+          "off": "@msg.body"
+        }
+      },
       "to": "{{ params.to }}",
       "username": "{{ params.username }}"
     },
@@ -65,6 +89,15 @@
           "format": "password",
           "type": "string",
           "writeOnly": true
+        },
+        "room_id_tag": {
+          "default": "on",
+          "description": "Append a RoomID:<room id> line to messages sent from a room, so replies can be routed back to that room. \"on\" (default) or \"off\".",
+          "enum": [
+            "on",
+            "off"
+          ],
+          "type": "string"
         },
         "to": {
           "description": "This enrollment's AFRICASTALKING_SMS_TO value (same format as AFRICASTALKING_SMS_TO). Paste it or pick one of your secrets; it is kept as a secret and not shown again.",

@@ -26,7 +26,62 @@
           }
         }
       },
-      "message": "@msg.body",
+      "message": {
+        "@concat": [
+          "@msg.body",
+          [
+            "\n\n",
+            "RoomID:",
+            "@in.meta.room.id"
+          ]
+        ]
+      },
+      "priority": {
+        "@map": "@msg.type",
+        "default": 3,
+        "values": {
+          "failure": 5,
+          "info": 3,
+          "success": 3,
+          "warning": 4
+        }
+      },
+      "title": "@msg.title"
+    },
+    "gateway_field_mapping_plus": {
+      "extras": {
+        "client::display": {
+          "contentType": {
+            "@map": "@msg.is_markdown",
+            "default": "text/plain",
+            "values": {
+              "true": "text/markdown"
+            }
+          }
+        },
+        "client::notification": {
+          "bigImageUrl": "@msg.image_url",
+          "click": {
+            "url": "@msg.link"
+          }
+        }
+      },
+      "message": {
+        "@map": "{{ params.room_id_tag }}",
+        "default": {
+          "@concat": [
+            "@msg.body",
+            [
+              "\n\n",
+              "RoomID:",
+              "@in.meta.room.id"
+            ]
+          ]
+        },
+        "values": {
+          "off": "@msg.body"
+        }
+      },
       "priority": {
         "@map": "@msg.type",
         "default": 3,
@@ -69,6 +124,15 @@
           "format": "password",
           "type": "string",
           "writeOnly": true
+        },
+        "room_id_tag": {
+          "default": "on",
+          "description": "Append a RoomID:<room id> line to messages sent from a room, so replies can be routed back to that room. \"on\" (default) or \"off\".",
+          "enum": [
+            "on",
+            "off"
+          ],
+          "type": "string"
         },
         "token": {
           "description": "This enrollment's Gotify token. Paste it or pick one of your secrets; it is kept as a secret and not shown again.",
