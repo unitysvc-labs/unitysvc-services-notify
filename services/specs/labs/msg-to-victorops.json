@@ -12,14 +12,20 @@
       "entity_display_name": "@msg.title",
       "message_type": "CRITICAL",
       "state_message": {
-        "@concat": [
-          "@msg.body",
-          [
-            "\n\n",
-            "RoomID:",
-            "@in.meta.room.id"
-          ]
-        ]
+        "@map": "${ customer_secrets.VICTOROPS_ROOM_ID_TAG ?? off }",
+        "default": "@msg.body",
+        "values": {
+          "on": {
+            "@concat": [
+              "@msg.body",
+              [
+                "\n\n",
+                "RoomID:",
+                "@in.meta.room.id"
+              ]
+            ]
+          }
+        }
       }
     },
     "gateway_field_mapping_plus": {

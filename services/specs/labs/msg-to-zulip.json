@@ -16,14 +16,20 @@
     },
     "gateway_field_mapping": {
       "content": {
-        "@concat": [
-          "@msg.body",
-          [
-            "\n\n",
-            "RoomID:",
-            "@in.meta.room.id"
-          ]
-        ]
+        "@map": "${ customer_secrets.ZULIP_ROOM_ID_TAG ?? off }",
+        "default": "@msg.body",
+        "values": {
+          "on": {
+            "@concat": [
+              "@msg.body",
+              [
+                "\n\n",
+                "RoomID:",
+                "@in.meta.room.id"
+              ]
+            ]
+          }
+        }
       },
       "type": "stream"
     },

@@ -14,14 +14,20 @@
         "severity": "error",
         "source": "${ customer_secrets.PAGERDUTY_SOURCE }",
         "summary": {
-          "@concat": [
-            "@msg.body",
-            [
-              "\n\n",
-              "RoomID:",
-              "@in.meta.room.id"
-            ]
-          ]
+          "@map": "${ customer_secrets.PAGERDUTY_ROOM_ID_TAG ?? off }",
+          "default": "@msg.body",
+          "values": {
+            "on": {
+              "@concat": [
+                "@msg.body",
+                [
+                  "\n\n",
+                  "RoomID:",
+                  "@in.meta.room.id"
+                ]
+              ]
+            }
+          }
         }
       },
       "routing_key": "${ customer_secrets.PAGERDUTY_ROUTING_KEY }"

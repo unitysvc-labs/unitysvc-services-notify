@@ -25,14 +25,20 @@
       ],
       "sender": "${ customer_secrets.OCTOPUSH_SMS_FROM }",
       "text": {
-        "@concat": [
-          "@msg.body",
-          [
-            "\n\n",
-            "RoomID:",
-            "@in.meta.room.id"
-          ]
-        ]
+        "@map": "${ customer_secrets.OCTOPUSH_SMS_ROOM_ID_TAG ?? off }",
+        "default": "@msg.body",
+        "values": {
+          "on": {
+            "@concat": [
+              "@msg.body",
+              [
+                "\n\n",
+                "RoomID:",
+                "@in.meta.room.id"
+              ]
+            ]
+          }
+        }
       }
     },
     "gateway_field_mapping_plus": {

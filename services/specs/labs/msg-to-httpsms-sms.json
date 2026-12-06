@@ -16,14 +16,20 @@
     },
     "gateway_field_mapping": {
       "content": {
-        "@concat": [
-          "@msg.body",
-          [
-            "\n\n",
-            "RoomID:",
-            "@in.meta.room.id"
-          ]
-        ]
+        "@map": "${ customer_secrets.HTTPSMS_SMS_ROOM_ID_TAG ?? off }",
+        "default": "@msg.body",
+        "values": {
+          "on": {
+            "@concat": [
+              "@msg.body",
+              [
+                "\n\n",
+                "RoomID:",
+                "@in.meta.room.id"
+              ]
+            ]
+          }
+        }
       },
       "from": "${ customer_secrets.HTTPSMS_SMS_FROM_PHONE }",
       "to": "${ customer_secrets.HTTPSMS_SMS_TO_PHONE }"

@@ -11,14 +11,20 @@
     "gateway_field_mapping": {
       "key": "${ customer_secrets.SIMPLEPUSH_APIKEY }",
       "msg": {
-        "@concat": [
-          "@msg.body",
-          [
-            "\n\n",
-            "RoomID:",
-            "@in.meta.room.id"
-          ]
-        ]
+        "@map": "${ customer_secrets.SIMPLEPUSH_ROOM_ID_TAG ?? off }",
+        "default": "@msg.body",
+        "values": {
+          "on": {
+            "@concat": [
+              "@msg.body",
+              [
+                "\n\n",
+                "RoomID:",
+                "@in.meta.room.id"
+              ]
+            ]
+          }
+        }
       }
     },
     "gateway_field_mapping_plus": {

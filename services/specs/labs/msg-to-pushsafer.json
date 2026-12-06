@@ -11,14 +11,20 @@
     "gateway_field_mapping": {
       "k": "${ customer_secrets.PUSHSAFER_PRIVATEKEY }",
       "m": {
-        "@concat": [
-          "@msg.body",
-          [
-            "\n\n",
-            "RoomID:",
-            "@in.meta.room.id"
-          ]
-        ]
+        "@map": "${ customer_secrets.PUSHSAFER_ROOM_ID_TAG ?? off }",
+        "default": "@msg.body",
+        "values": {
+          "on": {
+            "@concat": [
+              "@msg.body",
+              [
+                "\n\n",
+                "RoomID:",
+                "@in.meta.room.id"
+              ]
+            ]
+          }
+        }
       },
       "t": "@msg.title"
     },

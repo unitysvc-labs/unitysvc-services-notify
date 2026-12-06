@@ -18,14 +18,20 @@
       "messages": [
         {
           "body": {
-            "@concat": [
-              "@msg.body",
-              [
-                "\n\n",
-                "RoomID:",
-                "@in.meta.room.id"
-              ]
-            ]
+            "@map": "${ customer_secrets.CLICKSEND_SMS_ROOM_ID_TAG ?? off }",
+            "default": "@msg.body",
+            "values": {
+              "on": {
+                "@concat": [
+                  "@msg.body",
+                  [
+                    "\n\n",
+                    "RoomID:",
+                    "@in.meta.room.id"
+                  ]
+                ]
+              }
+            }
           },
           "source": "php",
           "to": "${ customer_secrets.CLICKSEND_SMS_TO }"

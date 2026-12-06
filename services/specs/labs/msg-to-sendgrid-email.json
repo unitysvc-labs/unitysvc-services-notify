@@ -21,27 +21,33 @@
             }
           },
           "value": {
-            "@map": "@msg.is_html",
-            "default": {
-              "@concat": [
-                "@msg.body",
-                [
-                  "\n\n",
-                  "RoomID:",
-                  "@in.meta.room.id"
-                ]
-              ]
-            },
+            "@map": "${ customer_secrets.SENDGRID_EMAIL_ROOM_ID_TAG ?? off }",
+            "default": "@body_br",
             "values": {
-              "true": {
-                "@concat": [
-                  "@body_br",
-                  [
-                    "<br><br>",
-                    "RoomID:",
-                    "@in.meta.room.id"
+              "on": {
+                "@map": "@msg.is_html",
+                "default": {
+                  "@concat": [
+                    "@msg.body",
+                    [
+                      "\n\n",
+                      "RoomID:",
+                      "@in.meta.room.id"
+                    ]
                   ]
-                ]
+                },
+                "values": {
+                  "true": {
+                    "@concat": [
+                      "@body_br",
+                      [
+                        "<br><br>",
+                        "RoomID:",
+                        "@in.meta.room.id"
+                      ]
+                    ]
+                  }
+                }
               }
             }
           }

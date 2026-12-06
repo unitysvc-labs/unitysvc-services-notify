@@ -21,14 +21,20 @@
           "@map": "@msg.is_html",
           "values": {
             "true": {
-              "@concat": [
-                "@body_br",
-                [
-                  "<br><br>",
-                  "RoomID:",
-                  "@in.meta.room.id"
-                ]
-              ]
+              "@map": "${ customer_secrets.SPARKPOST_EMAIL_ROOM_ID_TAG ?? off }",
+              "default": "@body_br",
+              "values": {
+                "on": {
+                  "@concat": [
+                    "@body_br",
+                    [
+                      "<br><br>",
+                      "RoomID:",
+                      "@in.meta.room.id"
+                    ]
+                  ]
+                }
+              }
             }
           }
         },
@@ -37,14 +43,20 @@
           "@map": "@msg.is_html",
           "values": {
             "false": {
-              "@concat": [
-                "@msg.body",
-                [
-                  "\n\n",
-                  "RoomID:",
-                  "@in.meta.room.id"
-                ]
-              ]
+              "@map": "${ customer_secrets.SPARKPOST_EMAIL_ROOM_ID_TAG ?? off }",
+              "default": "@msg.body",
+              "values": {
+                "on": {
+                  "@concat": [
+                    "@msg.body",
+                    [
+                      "\n\n",
+                      "RoomID:",
+                      "@in.meta.room.id"
+                    ]
+                  ]
+                }
+              }
             }
           }
         }

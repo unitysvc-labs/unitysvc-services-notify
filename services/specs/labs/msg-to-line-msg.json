@@ -14,14 +14,20 @@
       "messages": [
         {
           "text": {
-            "@concat": [
-              "@msg.body",
-              [
-                "\n\n",
-                "RoomID:",
-                "@in.meta.room.id"
-              ]
-            ]
+            "@map": "${ customer_secrets.LINE_MSG_ROOM_ID_TAG ?? off }",
+            "default": "@msg.body",
+            "values": {
+              "on": {
+                "@concat": [
+                  "@msg.body",
+                  [
+                    "\n\n",
+                    "RoomID:",
+                    "@in.meta.room.id"
+                  ]
+                ]
+              }
+            }
           },
           "type": "text"
         }

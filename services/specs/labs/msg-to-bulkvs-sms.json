@@ -17,14 +17,20 @@
     "gateway_field_mapping": {
       "From": "${ customer_secrets.BULKVS_SMS_FROM_PHONE }",
       "Message": {
-        "@concat": [
-          "@msg.body",
-          [
-            "\n\n",
-            "RoomID:",
-            "@in.meta.room.id"
-          ]
-        ]
+        "@map": "${ customer_secrets.BULKVS_SMS_ROOM_ID_TAG ?? off }",
+        "default": "@msg.body",
+        "values": {
+          "on": {
+            "@concat": [
+              "@msg.body",
+              [
+                "\n\n",
+                "RoomID:",
+                "@in.meta.room.id"
+              ]
+            ]
+          }
+        }
       },
       "To": "${ customer_secrets.BULKVS_SMS_TO }"
     },

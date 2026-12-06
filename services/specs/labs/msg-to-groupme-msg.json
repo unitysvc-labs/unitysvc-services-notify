@@ -11,14 +11,20 @@
     "gateway_field_mapping": {
       "bot_id": "${ customer_secrets.GROUPME_MSG_BOT_ID }",
       "text": {
-        "@concat": [
-          "@msg.body",
-          [
-            "\n\n",
-            "RoomID:",
-            "@in.meta.room.id"
-          ]
-        ]
+        "@map": "${ customer_secrets.GROUPME_MSG_ROOM_ID_TAG ?? off }",
+        "default": "@msg.body",
+        "values": {
+          "on": {
+            "@concat": [
+              "@msg.body",
+              [
+                "\n\n",
+                "RoomID:",
+                "@in.meta.room.id"
+              ]
+            ]
+          }
+        }
       }
     },
     "gateway_field_mapping_plus": {

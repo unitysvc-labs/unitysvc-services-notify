@@ -12,14 +12,20 @@
       "app_key": "${ customer_secrets.PUSHED_APP_KEY }",
       "app_secret": "${ customer_secrets.PUSHED_APP_SECRET }",
       "content": {
-        "@concat": [
-          "@msg.body",
-          [
-            "\n\n",
-            "RoomID:",
-            "@in.meta.room.id"
-          ]
-        ]
+        "@map": "${ customer_secrets.PUSHED_ROOM_ID_TAG ?? off }",
+        "default": "@msg.body",
+        "values": {
+          "on": {
+            "@concat": [
+              "@msg.body",
+              [
+                "\n\n",
+                "RoomID:",
+                "@in.meta.room.id"
+              ]
+            ]
+          }
+        }
       },
       "target_type": "app"
     },

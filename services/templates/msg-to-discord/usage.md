@@ -28,7 +28,7 @@ Names longer than 80 Unicode codepoints and content longer than 1950 (room for t
 truncated with a final ellipsis. A message from a room ends with a blank line and `RoomID:<room id>`, so a reply
 can be routed back to that room; other messages carry no tag. On `gateway-plus`, set the enrollment's
 `room_id_tag` parameter to `off` to omit the tag (default `on`); the free
-`gateway` channel always adds it.
+`gateway` channel adds it when your `DISCORD_ROOM_ID_TAG` variable is `on` (default `off`).
 
 Names containing `discord` or `clyde`, in any ASCII letter case, are rewritten
 with `dis_cord` or `cl_yde` so the username remains valid.
