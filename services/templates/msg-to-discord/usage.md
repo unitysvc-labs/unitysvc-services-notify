@@ -24,8 +24,11 @@ raster image; omit it to keep the webhook's avatar. Discord still shows its
 APP badge. Room delivery supplies its own sender/room title; this service does
 not infer identity or look up a person's profile picture.
 
-Names longer than 80 Unicode codepoints and content longer than 2000 are
-truncated with a final ellipsis. Names containing `discord` or `clyde`, in any ASCII letter case, are rewritten
+Names longer than 80 Unicode codepoints and content longer than 1950 (room for the tag below) are
+truncated with a final ellipsis. A message from a room ends with a blank line and `RoomID:<room id>`, so a reply
+can be routed back to that room; other messages carry no tag.
+
+Names containing `discord` or `clyde`, in any ASCII letter case, are rewritten
 with `dis_cord` or `cl_yde` so the username remains valid.
 An absent or empty title also keeps that name. Non-HTTPS avatar URLs are
 omitted, keeping the configured avatar. Links fold into the content before
