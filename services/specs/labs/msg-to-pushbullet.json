@@ -74,7 +74,6 @@
     },
     "summary": "Send a notification to your own Pushbullet destination by posting a simple `msg` request to the UnitySVC gateway.",
     "test_apprise_url": "pbul://o.abcdefghijklmnop",
-    "time_created": "2026-06-19T00:00:00Z",
     "transformer_channel_exists": true,
     "user_parameters_schema": {
       "properties": {

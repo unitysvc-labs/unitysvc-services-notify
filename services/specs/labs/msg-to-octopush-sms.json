@@ -89,7 +89,6 @@
     },
     "summary": "Send an SMS to your own Octopush destination by posting a simple `msg` request to the UnitySVC gateway.",
     "test_apprise_url": "octopush://octopush_sms@example.com/octopush_smsapikeyxyz123/+15551234567",
-    "time_created": "2026-06-20T00:00:00Z",
     "transformer_channel_exists": true,
     "user_parameters_schema": {
       "properties": {

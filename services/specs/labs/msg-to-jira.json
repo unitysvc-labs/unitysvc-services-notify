@@ -70,7 +70,6 @@
     },
     "summary": "Send a notification to your own Jira instance by posting a simple `msg` request to the UnitySVC gateway.",
     "test_apprise_url": "jira://jiraapikeyxyz123",
-    "time_created": "2026-06-20T00:00:00Z",
     "transformer_channel_exists": true,
     "user_parameters_schema": {
       "properties": {

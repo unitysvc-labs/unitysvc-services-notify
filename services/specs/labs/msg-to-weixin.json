@@ -18,7 +18,6 @@
     },
     "summary": "Send a notification to your own Weixin account by posting a simple `msg` request to the UnitySVC gateway, delivered through your Weixin iLink Gateway instance.",
     "test_apprise_url": "jsons://wechat-gateway.example.com/webhook/demo-webhook-token?:message=text",
-    "time_created": "2026-06-20T00:00:00Z",
     "user_parameters_schema": {
       "properties": {
         "host": {

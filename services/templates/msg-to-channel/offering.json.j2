@@ -9,16 +9,31 @@
     `apprise-plus`) reads `{{ params.* }}`, so it carries the param file's
     schema and test values; the free channel declares none. -#}
 {%- set plus_params = {"schema": user_parameters_schema, "testing_defaults": ops_testing_parameters} %}
+{#- A declared parameter that is omitted is null, so test for none rather than "defined". #}
+{%- set _msgcaps = msg_capabilities | default(none) %}
+{%- set _api_key = gateway_api_key | default(none) %}
+{%- set _mapping = gateway_field_mapping | default(none) %}
+{%- set _format = gateway_output_format | default(none) %}
+{%- set _body = gateway_body_template | default(none) %}
+{%- set _headers = gateway_extra_headers | default(none) %}
+{%- set _key2 = gateway_api_key_plus | default(none) %}
+{%- set _plus_api_key = _key2 if _key2 is not none else _api_key %}
+{%- set _mapping2 = gateway_field_mapping_plus | default(none) %}
+{%- set _plus_mapping = _mapping2 if _mapping2 is not none else _mapping %}
+{%- set _body2 = gateway_body_template_plus | default(none) %}
+{%- set _plus_body = _body2 if _body2 is not none else _body %}
+{%- set _headers2 = gateway_extra_headers_plus | default(none) %}
+{%- set _plus_headers = _headers2 if _headers2 is not none else _headers %}
 {
   "capabilities": [
     "deliver-message"
   ],
   "description": {{ description | tojson }},
   "details": {
-    "input_formats": ["msg"]{% if msg_capabilities is defined or not (transformer_channel_exists | default(false)) %},
+    "input_formats": ["msg"]{% if _msgcaps is not none or not (transformer_channel_exists | default(false)) %},
     {#- What the channel can carry of the `msg` envelope (#2650). The same
         declaration drives the gateway normalizer below. -#}
-    "msg_capabilities": {{ (msg_capabilities if msg_capabilities is defined else apprise_caps) | tojson }}{% endif %}
+    "msg_capabilities": {{ (_msgcaps if _msgcaps is not none else apprise_caps) | tojson }}{% endif %}
   },{% if logo %}
   "logo": {{ logo | tojson }},{% endif %}
   "name": "{{ channel_name }}",
@@ -30,7 +45,7 @@
       the first real successful request reaches the catalog stats. A param
       file may override `tags` once a channel is verified some other way. -#}
   "tags": {{ tags | default(["warning:unverified?stats.successful_requests==0 | Tested against a simulated upstream only — no customer has used it yet"]) | tojson }},
-  "time_created": "{{ time_created | default('2026-06-19T00:00:00Z') }}",
+  "time_created": "2026-06-19T00:00:00Z",
   "upstream_access_config": {
 {%- if transformer_channel_exists | default(false) %}
     {#- A native `gateway` channel delivers straight to the provider's own
@@ -41,8 +56,8 @@
         entirely rather than carry disabled dead channels. -#}
     "gateway": {
       "access_method": "http",
-      {%- if gateway_api_key is defined %}
-      "api_key": {{ gateway_api_key | tojson }},
+      {%- if _api_key is not none %}
+      "api_key": {{ _api_key | tojson }},
       {%- endif %}
       "sort_order": 1,
       "base_url": {{ gateway_url | tojson }},
@@ -51,13 +66,13 @@
             msg_transformer first (#2650): with gateway_field_mapping it builds
             the upstream body from the normalized msg; without one, the
             body_transformer template reads the normalized msg as `_body`. -#}
-        {%- if msg_capabilities is defined %}
-        "msg_transformer": { "capabilities": {{ msg_capabilities | tojson }}{% if gateway_field_mapping is defined %}, "field_mapping": {{ gateway_field_mapping | tojson }}{% if gateway_output_format is defined %}, "output_format": {{ gateway_output_format | tojson }}{% endif %}{% endif %} },
+        {%- if _msgcaps is not none %}
+        "msg_transformer": { "capabilities": {{ _msgcaps | tojson }}{% if _mapping is not none %}, "field_mapping": {{ _mapping | tojson }}{% if _format is not none %}, "output_format": {{ _format | tojson }}{% endif %}{% endif %} },
         {%- endif %}
-        {%- if gateway_field_mapping is not defined %}
-        "body_transformer": { "request": { "input_format": "json", "template": {{ gateway_body_template | tojson }} } },
+        {%- if _mapping is none %}
+        "body_transformer": { "request": { "input_format": "json", "template": {{ _body | tojson }} } },
         {%- endif %}
-        "proxy_rewrite": { "headers": { "set": { "Content-Type": {{ gateway_content_type | default('application/json') | tojson }}{% if gateway_extra_headers is defined %}{% for hk, hv in gateway_extra_headers.items() %}, {{ hk | tojson }}: {{ hv | tojson }}{% endfor %}{% endif %} } } }
+        "proxy_rewrite": { "headers": { "set": {{ ({"Content-Type": gateway_content_type | default('application/json')} | merge(_headers or {})) | tojson }} } }
       }
     },
     {#- The plus channel reaches the enrollment's own destination: every value
@@ -66,21 +81,20 @@
         when the value names no secret. -#}
     "gateway-plus": {
       "access_method": "http",
-      {%- set _plus_api_key = gateway_api_key_plus | default(gateway_api_key) %}
-      {%- if _plus_api_key is defined %}
+      {%- if _plus_api_key is not none %}
       "api_key": {{ _plus_api_key | tojson }},
       {%- endif %}
       "sort_order": 3,
       "base_url": {{ gateway_url_plus | tojson }},
       "params": {{ plus_params | tojson }},
       "request_transformer": {
-        {%- if msg_capabilities is defined %}
-        "msg_transformer": { "capabilities": {{ msg_capabilities | tojson }}{% if gateway_field_mapping is defined %}, "field_mapping": {{ (gateway_field_mapping_plus | default(gateway_field_mapping)) | tojson }}{% if gateway_output_format is defined %}, "output_format": {{ gateway_output_format | tojson }}{% endif %}{% endif %} },
+        {%- if _msgcaps is not none %}
+        "msg_transformer": { "capabilities": {{ _msgcaps | tojson }}{% if _mapping is not none %}, "field_mapping": {{ _plus_mapping | tojson }}{% if _format is not none %}, "output_format": {{ _format | tojson }}{% endif %}{% endif %} },
         {%- endif %}
-        {%- if gateway_field_mapping is not defined %}
-        "body_transformer": { "request": { "input_format": "json", "template": {{ (gateway_body_template_plus | default(gateway_body_template)) | tojson }} } },
+        {%- if _mapping is none %}
+        "body_transformer": { "request": { "input_format": "json", "template": {{ _plus_body | tojson }} } },
         {%- endif %}
-        "proxy_rewrite": { "headers": { "set": { "Content-Type": {{ gateway_content_type | default('application/json') | tojson }}{% set _plus_headers = gateway_extra_headers_plus | default(gateway_extra_headers) %}{% if _plus_headers is defined %}{% for hk, hv in _plus_headers.items() %}, {{ hk | tojson }}: {{ hv | tojson }}{% endfor %}{% endif %} } } }
+        "proxy_rewrite": { "headers": { "set": {{ ({"Content-Type": gateway_content_type | default('application/json')} | merge(_plus_headers or {})) | tojson }} } }
       }
     }
 {%- else %}
@@ -91,7 +105,7 @@
       "request_transformer": {
         "msg_transformer": {
           "capabilities": {{ apprise_caps | tojson }},
-          "field_mapping": {{ dict(apprise_fields, urls=apprise_url) | tojson }}
+          "field_mapping": {{ apprise_fields | merge({"urls": apprise_url}) | tojson }}
         }
       }
     },
@@ -103,7 +117,7 @@
       "request_transformer": {
         "msg_transformer": {
           "capabilities": {{ apprise_caps | tojson }},
-          "field_mapping": {{ dict(apprise_fields, urls=apprise_url_plus) | tojson }}
+          "field_mapping": {{ apprise_fields | merge({"urls": apprise_url_plus}) | tojson }}
         }
       }
     }

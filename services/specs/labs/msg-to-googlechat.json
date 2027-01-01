@@ -61,7 +61,6 @@
     },
     "summary": "Send a notification to your own Google Chat destination by posting a simple `msg` request to the UnitySVC gateway.",
     "test_apprise_url": "gchat://googlechatorg/googlechatwebhookkeyxyz123/googlechatwebhooktokenxyz123",
-    "time_created": "2026-06-20T00:00:00Z",
     "transformer_channel_exists": true,
     "user_parameters_schema": {
       "properties": {
