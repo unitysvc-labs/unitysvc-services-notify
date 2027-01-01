@@ -174,5 +174,5 @@
       "type": "object"
     }
   },
-  "template": "msg-to-discord"
+  "template": "notify-msg-to-discord"
 }

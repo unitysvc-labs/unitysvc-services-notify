@@ -115,5 +115,5 @@
       "type": "object"
     }
   },
-  "template": "msg-to-channel"
+  "template": "notify-msg-to-channel"
 }

@@ -9,7 +9,7 @@ files (see `specs/labs/`).
 | Service | Template | Input you send | Free channel | Paid channel | Delivers to |
 |---|---|---|---|---|---|
 | `discord-relay` | `notify-relay` | a **native Discord webhook** body | `byok` | `plus` | `discord.com` (your webhook) |
-| `msg-to-discord` | `msg-to-channel` | the **unified message envelope** | `apprise` | `apprise-plus` | `apprise.unitysvc.dev` → your webhook |
+| `msg-to-discord` | `notify-msg-to-discord` | the **unified message envelope** | `apprise` | `apprise-plus` | `apprise.unitysvc.dev` → your webhook |
 
 Pick `discord-relay` if you already speak Discord's webhook format; pick
 `msg-to-discord` if you want one envelope that works the same across every channel.
