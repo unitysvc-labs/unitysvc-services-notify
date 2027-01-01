@@ -1,25 +1,29 @@
+{#- A declared parameter that is omitted is null, so test for none rather than "defined". #}
+{%- set _audience = audience | default(none) %}
+{%- set _docs = gateway_documents | default(none) %}
+{%- set _visibility = default_visibility | default(none) %}
+{%- set _price_description = list_price_description | default(none) -%}
 {
-{%- if audience is defined %}
-  "audience": {{ audience | tojson }},
+{%- if _audience is not none %}
+  "audience": {{ _audience | tojson }},
 {%- endif %}
   "currency": "USD",
   "display_name": "{{ display_name }}",
+{%- if transformer_channel_exists | default(false) and _docs is not none %}
+  {#- The apprise channels are disabled on transformer services, so ship the
+      gateway documents only. Service-specific probes/examples may evolve
+      independently of presets. #}
+  "documents": {{ {"Default request body": {"$doc_preset": "msg_request_template"}} | merge(_docs) | tojson }},
+{%- else %}
   "documents": {
     "Default request body": { "$doc_preset": "msg_request_template" },
 {%- if transformer_channel_exists | default(false) %}
     {#- The apprise channels are disabled on transformer services, so their
         docs would describe an unreachable path. Ship the gateway ones only. -#}
-    {%- if gateway_documents is defined %}
-    {#- Service-specific probes/examples may evolve independently of presets. -#}
-    {%- for label, document in gateway_documents.items() %}
-    {{ label | tojson }}: {{ document | tojson }}{{ ',' if not loop.last }}
-    {%- endfor %}
-    {%- else %}
     "Connectivity test": { "$doc_preset": { "name": "{{ gateway_connectivity_preset }}", "local_url": {{ gateway_test_local_url | tojson }}, "channel": "gateway", "meta": { "channels": ["gateway"] } } },
     "Connectivity test (plus)": { "$doc_preset": { "name": "{{ gateway_connectivity_preset }}", "local_url": {{ gateway_test_local_url | tojson }}, "channel": "gateway-plus", "meta": { "channels": ["gateway-plus"], "expected_charge": { "amount": "{{ plus_price | default('0.001') }}", "tolerance": "0" } } } },
     "Python code example": { "$doc_preset": { "name": "{{ gateway_code_example_preset }}", "local_url": {{ gateway_test_local_url | tojson }}, "channel": "gateway", "meta": { "channels": ["gateway"] } } },
     "Curl code example": { "$doc_preset": { "name": "{{ gateway_code_example_preset | replace('_code_example_py', '_code_example_sh') }}", "local_url": {{ gateway_test_local_url | tojson }}, "channel": "gateway", "meta": { "channels": ["gateway"] } } }
-    {%- endif %}
 {%- else %}
     "Connectivity test": {
       "$doc_preset": {
@@ -54,6 +58,7 @@
     }
 {%- endif %}
   },
+{%- endif %}
   "list_price": {
     "channels": {
 {%- if transformer_channel_exists | default(false) %}
@@ -75,17 +80,17 @@
     "default": "{{ 'gateway' if transformer_channel_exists | default(false) else 'apprise' }}",
 {%- set _plus = plus_price | default('0.001') %}
     "price": "{{ _plus }}",
-    "description": {{ list_price_description | default('Free' if _plus == '0' else 'Free - $' ~ _plus ~ ' / message') | tojson }},
+    "description": {{ (_price_description if _price_description is not none else ('Free' if _plus == '0' else 'Free - $' ~ _plus ~ ' / message')) | tojson }},
     "type": "channel"
   },
   "name": "labs/{{ channel_name }}",
-{%- if default_visibility is defined %}
+{%- if _visibility is not none %}
   "service_options": {
-    "default_visibility": {{ default_visibility | tojson }}
+    "default_visibility": {{ _visibility | tojson }}
   },
 {%- endif %}
   "status": "{{ status | default('ready') }}",
-  "time_created": "{{ time_created | default('2026-06-19T00:00:00Z') }}",
+  "time_created": "2026-06-19T00:00:00Z",
   "user_access_interfaces": {
     "canonical": {
       "access_method": "http",

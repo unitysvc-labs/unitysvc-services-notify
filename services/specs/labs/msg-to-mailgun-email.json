@@ -133,7 +133,6 @@
     },
     "summary": "Send an email notification through your own Mailgun account by posting a simple `msg` request to the UnitySVC gateway.",
     "test_apprise_url": "mailgun://mailgun_emailuser@notify.example.com/mailgun_emailapikeyxyz123/",
-    "time_created": "2026-06-20T00:00:00Z",
     "transformer_channel_exists": true,
     "user_parameters_schema": {
       "properties": {
@@ -180,5 +179,5 @@
       "type": "object"
     }
   },
-  "template": "msg-to-channel"
+  "template": "notify-msg-to-channel"
 }

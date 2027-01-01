@@ -68,7 +68,6 @@
     "status": "deprecated",
     "summary": "Send a notification to your own PopcornNotify destination by posting a simple `msg` request to the UnitySVC gateway.",
     "test_apprise_url": "popcorn://dkry5cjqx4bi/+15551234567",
-    "time_created": "2026-06-20T00:00:00Z",
     "transformer_channel_exists": true,
     "user_parameters_schema": {
       "properties": {
@@ -94,5 +93,5 @@
       "type": "object"
     }
   },
-  "template": "msg-to-channel"
+  "template": "notify-msg-to-channel"
 }

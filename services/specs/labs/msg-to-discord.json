@@ -149,7 +149,6 @@
     },
     "summary": "Send a notification to your own Discord channel by posting a simple `msg` request to the UnitySVC gateway.",
     "test_apprise_url": "discord://demo/demotoken",
-    "time_created": "2026-06-19T00:00:00Z",
     "transformer_channel_exists": true,
     "user_parameters_schema": {
       "properties": {
@@ -175,5 +174,5 @@
       "type": "object"
     }
   },
-  "template": "msg-to-discord"
+  "template": "notify-msg-to-discord"
 }

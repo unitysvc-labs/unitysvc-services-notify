@@ -1,0 +1,235 @@
+{
+  "properties": {
+    "apprise_plus_price_description": {
+      "default": "$0.001 / message — extra per-enrollment destinations",
+      "type": "string"
+    },
+    "apprise_price_description": {
+      "default": "Free — send notifications to your own channel",
+      "type": "string"
+    },
+    "apprise_url": {
+      "default": "",
+      "type": "string"
+    },
+    "apprise_url_plus": {
+      "default": "",
+      "type": "string"
+    },
+    "audience": {
+      "default": null,
+      "items": {
+        "type": "string"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "channel_name": {
+      "default": "msg-to-example",
+      "type": "string"
+    },
+    "code_example_preset": {
+      "default": "msg_to_apprise_code_example_py",
+      "type": "string"
+    },
+    "connectivity_preset": {
+      "default": "msg_to_apprise_connectivity",
+      "type": "string"
+    },
+    "default_visibility": {
+      "default": null,
+      "enum": [
+        "private",
+        "public",
+        "unlisted",
+        null
+      ],
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "description": {
+      "default": "Notification channel.",
+      "type": "string"
+    },
+    "display_name": {
+      "default": "Example Notification Channel",
+      "type": "string"
+    },
+    "gateway_api_key": {
+      "default": null,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "gateway_api_key_plus": {
+      "default": null,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "gateway_body_template": {
+      "default": null,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "gateway_body_template_plus": {
+      "default": null,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "gateway_code_example_preset": {
+      "default": null,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "gateway_connectivity_preset": {
+      "default": null,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "gateway_content_type": {
+      "default": "application/json",
+      "type": "string"
+    },
+    "gateway_documents": {
+      "default": null,
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "gateway_extra_headers": {
+      "default": null,
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "gateway_extra_headers_plus": {
+      "default": null,
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "gateway_field_mapping": {
+      "default": null,
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "gateway_field_mapping_plus": {
+      "default": null,
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "gateway_output_format": {
+      "default": null,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "gateway_plus_price_description": {
+      "default": "$0.001 / message — extra per-enrollment destinations, direct",
+      "type": "string"
+    },
+    "gateway_price_description": {
+      "default": "Free — direct to your own endpoint (no Apprise)",
+      "type": "string"
+    },
+    "gateway_test_local_url": {
+      "default": "",
+      "type": "string"
+    },
+    "gateway_url": {
+      "default": "",
+      "type": "string"
+    },
+    "gateway_url_plus": {
+      "default": "",
+      "type": "string"
+    },
+    "list_price_description": {
+      "default": null,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "logo": {
+      "default": "",
+      "type": "string"
+    },
+    "msg_capabilities": {
+      "default": null,
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "ops_testing_parameters": {
+      "default": {},
+      "type": "object"
+    },
+    "plus_price": {
+      "default": "0.001",
+      "type": "string"
+    },
+    "status": {
+      "default": "ready",
+      "enum": [
+        "deprecated",
+        "draft",
+        "ready"
+      ],
+      "type": "string"
+    },
+    "summary": {
+      "default": "Notification channel.",
+      "type": "string"
+    },
+    "tags": {
+      "default": [
+        "warning:unverified?stats.successful_requests==0 | Tested against a simulated upstream only — no customer has used it yet"
+      ],
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "test_apprise_url": {
+      "default": "",
+      "type": "string"
+    },
+    "transformer_channel_exists": {
+      "default": false,
+      "type": "boolean"
+    },
+    "user_parameters_schema": {
+      "default": {
+        "properties": {},
+        "type": "object"
+      },
+      "type": "object"
+    }
+  },
+  "type": "object"
+}
